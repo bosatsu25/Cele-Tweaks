@@ -54,8 +54,11 @@ jobs:
           curl -sS https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml | grep -o '<version>[^<]*</version>' | tail -n 5
           echo "== modmenu (all)"
           curl -sS https://maven.terraformersmc.com/releases/com/terraformersmc/modmenu/maven-metadata.xml | grep -o '<version>[^<]*</version>' | tr '\n' ' '; echo
-          echo "== fabric-loom (last 8)"
-          curl -sS https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<version>[^<]*</version>' | tail -n 8
+          echo "== fabric-loom (release / latest, every 1.17.* and the last 8)"
+          loom=$(curl -sS https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml)
+          printf '%s\n' "$loom" | grep -oE '<(release|latest)>[^<]*</(release|latest)>'
+          printf '%s\n' "$loom" | grep -o '<version>1\.17[^<]*</version>' | tr '\n' ' '; echo
+          printf '%s\n' "$loom" | grep -o '<version>[^<]*</version>' | tail -n 8 | tr '\n' ' '; echo
 
       # Every Gradle call goes through .github/scripts/gradle.sh, which retries once, after a minute
       # and with --refresh-dependencies, when a repository failed to serve a dependency. Nothing else
