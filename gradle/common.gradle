@@ -8,9 +8,14 @@ group = rootProject.property('maven_group')
 base { archivesName = rootProject.property('archives_base_name') }
 
 repositories {
+    // Loom registers Maven Central under Gradle's default name when the plugin is applied, so it sits
+    // ahead of everything declared here. Gradle moves to the next repository only after a 404 and
+    // fails the resolution on any other HTTP error (Central answered 429 Too Many Requests to CI,
+    // 2026-12-01), so Central is taken out here and put back behind Google's mirror of it, in the
+    // same order as settings.gradle.kts. Loom's own Fabric and Mojang repositories stay in front.
+    def central = findByName(org.gradle.api.artifacts.ArtifactRepositoryContainer.DEFAULT_MAVEN_CENTRAL_REPO_NAME)
+    if (central != null) remove(central)
     maven { name = 'Terraformers'; url = 'https://maven.terraformersmc.com/releases/' }
-    // Same order as in settings.gradle.kts: Google's mirror of Maven Central first (no rate limit, a
-    // different CDN), Central itself for anything the mirror does not hold.
     maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     mavenCentral()
 }
