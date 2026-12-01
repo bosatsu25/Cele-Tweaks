@@ -9,9 +9,10 @@ base { archivesName = rootProject.property('archives_base_name') }
 
 repositories {
     maven { name = 'Terraformers'; url = 'https://maven.terraformersmc.com/releases/' }
-    mavenCentral()
-    // Same fallback as in settings.gradle.kts: a second route to Maven Central's artifacts.
+    // Same order as in settings.gradle.kts: Google's mirror of Maven Central first (no rate limit, a
+    // different CDN), Central itself for anything the mirror does not hold.
     maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
 }
 
 dependencies {
