@@ -15,7 +15,16 @@ repositories {
     // same order as settings.gradle.kts. Loom's own Fabric and Mojang repositories stay in front.
     def central = findByName(org.gradle.api.artifacts.ArtifactRepositoryContainer.DEFAULT_MAVEN_CENTRAL_REPO_NAME)
     if (central != null) remove(central)
-    maven { name = 'Terraformers'; url = 'https://maven.terraformersmc.com/releases/' }
+    // Mod Menu is pinned to a version range on some versions, and for a range Gradle lists versions
+    // in every repository, so Central was still asked and its 429 still failed the build (main,
+    // 2026-12-02). exclusiveContent keeps com.terraformersmc on the Terraformers Maven alone, and
+    // keeps that Maven out of every other lookup.
+    exclusiveContent {
+        forRepository {
+            maven { name = 'Terraformers'; url = 'https://maven.terraformersmc.com/releases/' }
+        }
+        filter { includeGroup 'com.terraformersmc' }
+    }
     maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     mavenCentral()
 }
